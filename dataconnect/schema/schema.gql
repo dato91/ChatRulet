@@ -1,0 +1,37 @@
+type Project @table {
+  name: String!
+  createdAt: Timestamp!
+  description: String
+  ownerId: UUID
+}
+
+type Environment @table {
+  name: String!
+  project: Project!
+  baseDomain: String
+  configurationJson: String
+}
+
+type Deployment @table {
+  environment: Environment!
+  status: String!
+  createdAt: Timestamp!
+  commitHash: String
+  initiatedBy: String
+  logsUrl: String
+}
+
+type Release @table {
+  versionTag: String!
+  deployment: Deployment!
+  notes: String
+  rollbackTarget: Deployment
+}
+
+type AuditLog @table {
+  action: String!
+  timestamp: Timestamp!
+  actorId: UUID!
+  project: Project!
+  metadataJson: String
+}

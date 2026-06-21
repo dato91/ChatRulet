@@ -1,0 +1,29 @@
+mutation CreateProject($name: String!, $description: String) @auth(level: USER) {
+  project_insert(data: { name: $name, description: $description, createdAt_expr: "request.time" })
+}
+
+mutation CreateEnvironment($name: String!, $projectId: UUID!, $baseDomain: String) @auth(level: USER) {
+  environment_insert(data: { name: $name, projectId: $projectId, baseDomain: $baseDomain })
+}
+
+query ListDeploymentsByEnvironment($environmentId: UUID!) @auth(level: USER) {
+  deployments(where: { environmentId: { eq: $environmentId } }, orderBy: [{ createdAt: DESC }]) {
+    id
+    status
+    createdAt
+    commitHash
+    logsUrl
+  }
+}
+
+mutation RecordAuditLog($projectId: UUID!, $action: String!, $metadata: String) @auth(level: USER) {
+  auditLog_insert(
+    data: {
+      projectId: $projectId
+      action: $action
+      metadataJson: $metadata
+      actorId_expr: "auth.uid"
+      timestamp_expr: "request.time"
+    }
+  )
+}
